@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <title>Broker Dashboard</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/css/broker-dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <!-- ================= SIDEBAR ================= -->
+
+  <aside class="sidebar">
+
+    <h2>🚛 TruckSetu</h2>
+
+    <ul>
+
+      <li
+        class="active"
+        onclick="showSection('dashboardSection', this)"
+      >
+        📊 Dashboard
+      </li>
+
+      <li
+        onclick="showSection('postLoad', this)"
+      >
+        ➕ Post Load
+      </li>
+
+      <li
+        onclick="showSection('myLoads', this)"
+      >
+        📦 My Loads
+      </li>
+
+      <li
+        onclick="logout()"
+      >
+        🚪 Logout
+      </li>
+
+    </ul>
+
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+
+  <main class="main">
+
+    <h1>
+      Welcome <%= broker.name %> 👋
+    </h1>
+
+    <!-- ================= DASHBOARD ================= -->
+
+    <section
+      id="dashboardSection"
+      class="page-section"
+    >
+
+      <div class="cards">
+
+        <div class="card">
+
+          <h3 id="totalLoads">
+            0
+          </h3>
+
+          <p>
+            Total Loads
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h3 id="pendingLoads">
+            0
+          </h3>
+
+          <p>
+            Pending
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h3 id="acceptedLoads">
+            0
+          </h3>
+
+          <p>
+            Accepted
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= POST LOAD ================= -->
+
+    <section
+      id="postLoad"
+      class="page-section"
+      style="display:none;"
+    >
+
+      <h2>
+        Post New Load 🚛
+      </h2>
+
+      <div class="form">
+
+        <input
+          id="pickup"
+          placeholder="Pickup Location"
+        >
+
+        <input
+          id="drop"
+          placeholder="Drop Location"
+        >
+
+        <input
+          id="material"
+          placeholder="Material"
+        >
+
+        <input
+          id="truckType"
+          placeholder="Truck Type"
+        >
+
+        <input
+          id="price"
+          placeholder="Price"
+          type="number"
+        >
+
+        <button onclick="postLoad()">
+
+          Post Load
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- ================= MY LOADS ================= -->
+
+    <section
+      id="myLoads"
+      class="page-section"
+      style="display:none;"
+    >
+
+      <h2>
+        My Loads
+      </h2>
+
+      <div
+        id="loadList"
+        class="load-list"
+      ></div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- ================= SOCKET ================= -->
+
+<script src="/socket.io/socket.io.js"></script>
+
+<!-- ================= MAIN JS ================= -->
+
+<script src="/js/brokerdashboard.js"></script>
+
+</body>
+
+</html>

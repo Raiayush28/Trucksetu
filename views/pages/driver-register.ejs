@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TruckSetu - Driver Onboarding & Registration">
+    <title>TruckSetu | Driver Registration</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/driverregister.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="brand-panel">
+        <div class="brand-panel-content">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Truck<strong class="highlight">Setu</strong></span>
+            </a>
+            
+            <h1>Drive More, Earn More PAN India</h1>
+            <p>Join India's largest freight network. Direct load bookings from shippers with zero commission.</p>
+
+            <div class="feature-badges">
+                <div class="badge-item">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Direct Shipper Loads</span>
+                </div>
+                <div class="badge-item">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>0% Commission Fee</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-panel">
+        <div class="form-card">
+            
+            <div class="form-header">
+                <h2>Driver Registration</h2>
+                <p>Complete your profile & upload vehicle documents</p>
+            </div>
+
+            <!-- STEPPER PROGRESS BAR -->
+            <div class="stepper-bar">
+                <div class="step-item active" id="stepIndicator1">
+                    <div class="step-circle">1</div>
+                    <span>Personal</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepIndicator2">
+                    <div class="step-circle">2</div>
+                    <span>Vehicle</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="stepIndicator3">
+                    <div class="step-circle">3</div>
+                    <span>Documents</span>
+                </div>
+            </div>
+
+            <div id="alertBox" class="alert-box" style="display: none;"></div>
+
+            <!-- MULTI-STEP FORM (enctype for file uploads) -->
+            <form id="driverForm" onsubmit="handleDriverRegister(event)" enctype="multipart/form-data">
+
+                <!-- STEP 1: PERSONAL DETAILS -->
+                <div class="form-step active" id="formStep1">
+                    <div class="step-heading">
+                        <i class="fa-solid fa-user-gear"></i> Step 1: Personal Details
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name"><i class="fa-solid fa-user"></i> Full Name (name)</label>
+                        <div class="input-box">
+                            <input type="text" id="name" name="name" placeholder="e.g. Ramesh Kumar" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone"><i class="fa-solid fa-mobile-screen-button"></i> Mobile Number (phone)</label>
+                        <div class="input-box">
+                            <span class="country-code">+91</span>
+                            <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email"><i class="fa-solid fa-envelope"></i> Email Address (email)</label>
+                        <div class="input-box">
+                            <input type="email" id="email" name="email" placeholder="e.g. ramesh@gmail.com">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="city"><i class="fa-solid fa-city"></i> City (city)</label>
+                            <div class="input-box">
+                                <input type="text" id="city" name="city" placeholder="e.g. Varanasi" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="state"><i class="fa-solid fa-map-location-dot"></i> State (state)</label>
+                            <div class="input-box">
+                                <input type="text" id="state" name="state" placeholder="e.g. Uttar Pradesh" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password"><i class="fa-solid fa-lock"></i> Password (password)</label>
+                        <div class="input-box">
+                            <input type="password" id="password" name="password" placeholder="Min 6 characters" minlength="6" required>
+                            <i class="fa-solid fa-eye toggle-pwd" id="togglePwd" onclick="togglePassword()"></i>
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <div></div>
+                        <button type="button" class="btn-primary" onclick="nextStep(1)">
+                            <span>Next: Vehicle</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: VEHICLE DETAILS -->
+                <div class="form-step" id="formStep2" style="display: none;">
+                    <div class="step-heading">
+                        <i class="fa-solid fa-truck"></i> Step 2: Vehicle Information
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicle_type"><i class="fa-solid fa-truck-ramp-box"></i> Vehicle Type (vehicle_type)</label>
+                        <div class="input-box">
+                            <select id="vehicle_type" name="vehicle_type" required>
+                                <option value="">Select Vehicle Type</option>
+                                <option value="14 Wheeler Container">14 Wheeler Container</option>
+                                <option value="32ft Multi-Axle">32ft Multi-Axle</option>
+                                <option value="Open Body Truck">Open Body Truck</option>
+                                <option value="Trailer / Flatbed">Trailer / Flatbed</option>
+                                <option value="LCV / Pickup">Small Commercial Vehicle</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicle_number"><i class="fa-solid fa-id-card"></i> Vehicle Number (vehicle_number)</label>
+                        <div class="input-box">
+                            <input type="text" id="vehicle_number" name="vehicle_number" placeholder="e.g. UP 65 AB 1234" required>
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <button type="button" class="btn-secondary" onclick="prevStep(2)">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                        </button>
+                        <button type="button" class="btn-primary" onclick="nextStep(2)">
+                            <span>Next: Documents</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: DOCUMENT UPLOADS -->
+                <div class="form-step" id="formStep3" style="display: none;">
+                    <div class="step-heading">
+                        <i class="fa-solid fa-file-arrow-up"></i> Step 3: Profile & Vehicle Documents
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile_photo"><i class="fa-solid fa-user-gear"></i> Profile Photo (profile_photo)</label>
+                        <div class="file-input-box">
+                            <input type="file" id="profile_photo" name="profile_photo" accept="image/*" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="license_image"><i class="fa-solid fa-address-card"></i> License Image (license_image)</label>
+                        <div class="file-input-box">
+                            <input type="file" id="license_image" name="license_image" accept="image/*" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rc_image"><i class="fa-solid fa-file-lines"></i> RC Image (rc_image)</label>
+                        <div class="file-input-box">
+                            <input type="file" id="rc_image" name="rc_image" accept="image/*" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="insurance_image"><i class="fa-solid fa-shield-halved"></i> Insurance Image (insurance_image)</label>
+                        <div class="file-input-box">
+                            <input type="file" id="insurance_image" name="insurance_image" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <button type="button" class="btn-secondary" onclick="prevStep(3)">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                        </button>
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span>Register Driver</span> <i class="fa-solid fa-circle-check"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+            <div class="login-footer">
+                <p>Already registered? 
+                    <a href="/login" class="login-link">
+                        Login Here <i class="fa-solid fa-arrow-right-long"></i>
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="/js/driverregister.js"></script>
+</body>
+</html>

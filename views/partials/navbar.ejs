@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruckSetu Header Navbar</title>
+
+  <!-- Google Fonts & Font Awesome CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- Navbar Stylesheet -->
+  <link rel="stylesheet" href="/css/navbar.css">
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="nav-container">
+    
+    <!-- Brand Logo -->
+    <div class="brand-logo">
+      <a href="/">
+        <i class="fa-solid fa-truck-fast logo-icon"></i>
+        <span>Truck<strong class="highlight">Setu</strong></span>
+      </a>
+    </div>
+
+    <!-- Navigation Menu Links -->
+    <nav class="nav-menu" id="navMenu" aria-label="Main Navigation">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/#services" class="nav-link">Our Services</a>
+      <a href="/find-load" class="nav-link">Find Load</a>
+      <a href="/find-truck" class="nav-link">Find Truck</a>
+    </nav>
+
+    <!-- Right Side Actions (Auth / Profile) -->
+    <div class="nav-actions">
+      
+      <!-- LOGGED OUT: LOGIN / REGISTER BUTTON -->
+      <div class="auth-wrapper" id="authContainer">
+        <a href="/login" class="btn-login" id="loginBtn">
+          <i class="fa-solid fa-right-to-bracket"></i> Login / Register
+        </a>
+      </div>
+
+      <!-- LOGGED IN: PROFILE AVATAR DROPDOWN -->
+      <div class="profile-wrapper" id="profileContainer" style="display: none;">
+        <button class="profile-avatar-btn" id="avatarBtn" aria-expanded="false" aria-label="User Profile Menu">
+          <span class="avatar-circle" id="userInitial">U</span>
+          <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div class="profile-dropdown-menu" id="profileDropdown">
+          <div class="user-info-header">
+            <h4 id="profileName">User Name</h4>
+            <span class="user-role-badge" id="profileRole">DRIVER</span>
+          </div>
+          <hr class="dropdown-divider">
+          <a href="/dashboard" class="dropdown-item" id="dashboardLink">
+            <i class="fa-solid fa-chart-line"></i> Dashboard
+          </a>
+          <a href="/my-requests" class="dropdown-item">
+            <i class="fa-solid fa-paper-plane"></i> My Loads / Trips
+          </a>
+          <a href="/profile" class="dropdown-item">
+            <i class="fa-solid fa-user-gear"></i> Profile Settings
+          </a>
+          <hr class="dropdown-divider">
+          <button type="button" class="dropdown-item logout-btn" id="logoutBtn">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Mobile Menu">
+        <i class="fa-solid fa-bars" id="hamburgerIcon"></i>
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Mobile Menu Backdrop -->
+  <div class="nav-backdrop" id="navBackdrop"></div>
+</header>
+
+<!-- External Navbar JavaScript File -->
+<script src="/js/navbar.js"></script>
+
+</body>
+</html>

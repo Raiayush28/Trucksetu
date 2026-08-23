@@ -1,0 +1,197 @@
+/* =========================================================
+   Find Load Page Styling
+   File: public/css/find-load.css
+   ========================================================= */
+
+.find-load-container {
+    padding: 40px 15px;
+    min-height: 80vh;
+}
+
+.page-header {
+    margin-bottom: 25px;
+}
+
+.page-header h2 {
+    font-size: 2rem;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.header-icon {
+    color: #16a34a;
+    margin-right: 8px;
+}
+
+.page-header p {
+    color: #64748b;
+    font-size: 1rem;
+    margin-top: 5px;
+}
+
+/* Search Form */
+.search-form-box {
+    display: flex;
+    gap: 12px;
+    max-width: 650px;
+    margin: 0 auto 35px auto;
+}
+
+.input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.input-wrapper input:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.btn-search-loads {
+    padding: 12px 24px;
+    background-color: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-search-loads:hover {
+    background-color: #15803d;
+}
+
+/* Loads Grid */
+.loads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 20px;
+}
+
+.load-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.load-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.card-header h3 {
+    font-size: 1.1rem;
+    color: #1e293b;
+    margin: 0;
+}
+
+.card-icon {
+    color: #16a34a;
+    margin-right: 6px;
+}
+
+.status-badge {
+    background-color: #dcfce7;
+    color: #15803d;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+}
+
+.route-info {
+    color: #334155;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+}
+
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #475569;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 8px;
+}
+
+.card-footer {
+    margin-top: 15px;
+}
+
+.btn-bid {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 9px 0;
+    background-color: #16a34a;
+    color: #ffffff;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.btn-bid:hover {
+    background-color: #15803d;
+}
+
+.no-results-box {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 20px;
+    color: #64748b;
+}
+
+.no-results-box i {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .search-form-box {
+        flex-direction: column;
+    }
+    .btn-search-loads {
+        width: 100%;
+        justify-content: center;
+    }
+}

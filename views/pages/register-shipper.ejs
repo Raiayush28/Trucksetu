@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruckSetu | Shipper Registration</title>
+  
+  <!-- Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="/css/shipper.css">
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="form-panel">
+    <div class="form-card">
+      
+      <!-- Header -->
+      <div class="form-header">
+        <div class="header-badge"><i class="fa-solid fa-boxes-packing"></i> Shipper Portal</div>
+        <h2>Register as Load Owner</h2>
+        <p>Post your loads and get instant quotes from verified transport partners PAN India.</p>
+      </div>
+
+      <!-- Step Progress Indicator -->
+      <div class="step-indicator">
+        <div class="step-item active" id="step1Indicator">
+          <div class="step-number">1</div>
+          <span class="step-label">Business Info</span>
+        </div>
+        <div class="step-line" id="stepLine"></div>
+        <div class="step-item" id="step2Indicator">
+          <div class="step-number">2</div>
+          <span class="step-label">KYC & Password</span>
+        </div>
+      </div>
+
+      <div id="alertBox" class="alert-box" style="display: none;"></div>
+
+      <form id="shipperForm" onsubmit="handleShipperRegister(event)" enctype="multipart/form-data" novalidate>
+        
+        <!-- STEP 1: Business & Location Info -->
+        <div class="form-step-content active" id="step1Content">
+          <div class="form-section-title">
+            <i class="fa-solid fa-building-user"></i> Step 1: Business & Location Details
+          </div>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="company_name">Company / Trade Name *</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-building input-icon"></i>
+                <input type="text" id="company_name" name="company_name" placeholder="e.g. Rai Logistics & Freight" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="name">Contact Person Name *</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-user input-icon"></i>
+                <input type="text" id="name" name="name" placeholder="Full Name" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="phone">Mobile Number *</label>
+              <div class="input-wrapper">
+                <span class="prefix-code">+91</span>
+                <input type="tel" id="phone" name="phone" placeholder="10-digit Number" maxlength="10" pattern="[0-9]{10}" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address (Optional)</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-envelope input-icon"></i>
+                <input type="email" id="email" name="email" placeholder="shipper@company.com">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="city">City *</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-location-dot input-icon"></i>
+                <input type="text" id="city" name="city" placeholder="City Name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="state">State *</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-map-location-dot input-icon"></i>
+                <input type="text" id="state" name="state" placeholder="State Name" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-next" onclick="goToStep(2)">
+            <span>Next: KYC & Security</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- STEP 2: KYC Documents & Security -->
+        <div class="form-step-content" id="step2Content">
+          <div class="form-section-title">
+            <i class="fa-solid fa-file-shield"></i> Step 2: KYC Documents & Password
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="gst_number">GST Number (Optional)</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-file-invoice input-icon"></i>
+                <input type="text" id="gst_number" name="gst_number" placeholder="15-Digit GSTIN" maxlength="15">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="gst_certificate">GST Certificate (Optional)</label>
+              <div class="file-upload-box">
+                <input type="file" id="gst_certificate" name="gst_certificate" accept="image/*,application/pdf" onchange="updateFileLabel(this, 'gstFileName')">
+                <label for="gst_certificate" class="file-label">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span id="gstFileName">Upload Certificate (JPG/PNG/PDF)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="id_proof">ID Proof (Aadhaar / PAN Card) *</label>
+              <div class="file-upload-box">
+                <input type="file" id="id_proof" name="id_proof" accept="image/*,application/pdf" required onchange="updateFileLabel(this, 'idFileName')">
+                <label for="id_proof" class="file-label">
+                  <i class="fa-solid fa-id-card"></i>
+                  <span id="idFileName">Choose Document File *</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Account Password *</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock input-icon"></i>
+                <input type="password" id="password" name="password" placeholder="Min. 6 characters" required>
+                <i class="fa-solid fa-eye toggle-pwd" onclick="togglePasswordVisibility('password', this)"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-prev" onclick="goToStep(1)">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span>Submit Registration</span>
+              <i class="fa-solid fa-check-double"></i>
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+      <div class="login-footer">
+        <p>Already have an account? <a href="/login" class="register-link">Log in here</a></p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/js/shipper-register.js"></script>
+</body>
+</html>

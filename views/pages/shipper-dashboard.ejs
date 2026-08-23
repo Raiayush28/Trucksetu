@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruckSetu | Shipper Enterprise Portal</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- Leaflet OpenStreetMap CDN (Free Live Tracking Map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="/css/shipper-dashboard.css">
+</head>
+<body>
+<div class="dashboard-wrapper">
+  
+  <!-- Header Banner -->
+  <div class="dashboard-header">
+    <div class="header-info">
+      <span class="role-badge"><i class="fa-solid fa-boxes-packing"></i> Shipper Enterprise Portal</span>
+      <h2>Welcome Back, <span class="user-name"><%= user ? user.name : 'Shipper' %></span> 👋</h2>
+      <p>Post freight loads, review incoming driver bids, track trips live, and verify digital PODs.</p>
+    </div>
+
+    <!-- Header Action Buttons -->
+    <div class="header-actions">
+      <button class="btn-post-load" onclick="openPostModal()">
+        <i class="fa-solid fa-plus"></i> Post New Load
+      </button>
+      <button class="btn-logout" onclick="handleLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon bg-blue"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div class="stat-details">
+        <h3 id="totalLoadsCount">0</h3>
+        <p>Total Loads Posted</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-amber"><i class="fa-solid fa-gavel"></i></div>
+      <div class="stat-details">
+        <h3 id="activeLoadsCount">0</h3>
+        <p>Available / Open Bids</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-emerald"><i class="fa-solid fa-truck-fast"></i></div>
+      <div class="stat-details">
+        <h3 id="inTransitCount">0</h3>
+        <p>In-Transit / Booked</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-purple"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="stat-details">
+        <h3 id="completedCount">0</h3>
+        <p>Completed Trips</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loads Table Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-list-check"></i> My Freight Orders & Bids Management</h3>
+      <button class="btn-refresh" onclick="loadShipperLoads()">
+        <i class="fa-solid fa-rotate-right"></i> Refresh
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Route (From ➔ To)</th>
+            <th>Material & Weight</th>
+            <th>Vehicle Required</th>
+            <th>Freight Offer (₹)</th>
+            <th>Status</th>
+            <th>Actions & Verification</th>
+          </tr>
+        </thead>
+        <tbody id="loadsTableBody">
+          <tr>
+            <td colspan="6" class="text-center">
+              <i class="fa-solid fa-spinner fa-spin"></i> Loading loads data...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- 1️⃣ POST LOAD MODAL -->
+<div class="modal-backdrop" id="postLoadModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-truck-ramp-box"></i> Post Freight Load</h3>
+      <button class="btn-close" onclick="closePostModal()">&times;</button>
+    </div>
+
+    <form id="postLoadForm" onsubmit="handlePostLoad(event)">
+      <!-- Route Cities -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Pickup Area / City *</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-location-dot input-icon"></i>
+            <input type="text" id="pickup_location" name="pickup_location" placeholder="e.g. Lanka, Varanasi" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Drop Location (To) *</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-map-pin input-icon"></i>
+            <input type="text" id="drop_location" name="drop_location" placeholder="e.g. Mumbai, MH" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exact Pickup Address & Landmark -->
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>Exact Godown / Shop Address & Landmark *</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-house-chimney input-icon"></i>
+          <input type="text" id="exact_pickup_address" name="exact_pickup_address" placeholder="e.g. Shop #21, Shuddhipur, Shivpur, Varanasi" required>
+        </div>
+      </div>
+
+      <!-- GPS Location Detection Inputs -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Pickup Latitude (Auto-detect)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-crosshairs input-icon"></i>
+            <input type="text" id="pickup_lat" name="pickup_lat" placeholder="e.g. 25.2820">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pickup Longitude (Auto-detect)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-crosshairs input-icon"></i>
+            <input type="text" id="pickup_lng" name="pickup_lng" placeholder="e.g. 82.9995">
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-detect-location" onclick="detectCurrentLocation()" style="margin-bottom: 16px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 13px;">
+        <i class="fa-solid fa-location-crosshairs"></i> Detect Current GPS Coordinates
+      </button>
+
+      <!-- Material & Weight -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Material Type *</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-box input-icon"></i>
+            <input type="text" id="material_type" name="material_type" placeholder="e.g. Steel / FMCG" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Weight *</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-weight-hanging input-icon"></i>
+            <input type="text" id="weight" name="weight" placeholder="e.g. 20 Tons" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Truck & Price -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Vehicle / Truck Type *</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-truck-front input-icon"></i>
+            <select id="truck_type" name="truck_type" required>
+              <option value="">-- Select Truck --</option>
+              <option value="Container 32ft">Container 32ft</option>
+              <option value="14 Wheeler">14 Wheeler Truck</option>
+              <option value="10 Wheeler">10 Wheeler Truck</option>
+              <option value="32ft Multi-Axle">32ft Multi-Axle</option>
+              <option value="Pickup / LCV">Pickup / LCV</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Freight Price (₹) *</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-indian-rupee-sign input-icon"></i>
+            <input type="number" id="freight_price" name="freight_price" placeholder="Amount in INR" required>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span>Post Freight Load</span>
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- 2️⃣ DRIVER BIDS MODAL -->
+<div class="modal-backdrop" id="viewBidsModal">
+  <div class="modal-card" style="max-width: 650px;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-gavel"></i> Incoming Driver Bids & Rate Proposals</h3>
+      <button class="btn-close" onclick="closeBidsModal()">&times;</button>
+    </div>
+
+    <div class="bids-list-wrapper" id="bidsListContainer">
+      <p class="text-center" style="padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Fetching driver quotes...</p>
+    </div>
+  </div>
+</div>
+
+<!-- 3️⃣ PICKUP OTP DISPLAY MODAL -->
+<div class="modal-backdrop" id="otpDisplayModal">
+  <div class="modal-card" style="max-width: 420px; text-align: center;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-shield-halved"></i> Pickup Verification OTP</h3>
+      <button class="btn-close" onclick="closeOtpModal()">&times;</button>
+    </div>
+
+    <div style="padding: 24px 12px;">
+      <p style="color: #64748b; font-size: 14px; margin-bottom: 16px;">
+        Provide this 4-digit OTP to the driver at the pickup point before loading goods:
+      </p>
+
+      <div style="background: #f1f5f9; border: 2px dashed #2563eb; padding: 16px; border-radius: 12px; font-size: 36px; font-weight: 800; color: #2563eb; letter-spacing: 8px;" id="displayOtpValue">
+        ----
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4️⃣ DIGITAL POD PHOTO VIEWER MODAL -->
+<div class="modal-backdrop" id="podViewerModal">
+  <div class="modal-card" style="max-width: 500px; text-align: center;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-file-invoice"></i> Digital Proof of Delivery (POD)</h3>
+      <button class="btn-close" onclick="closePodModal()">&times;</button>
+    </div>
+
+    <div style="padding: 20px 0;">
+      <img id="podImagePreview" src="" alt="Proof of Delivery" style="width: 100%; max-height: 380px; object-fit: contain; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 16px;">
+      <a id="podDownloadBtn" href="#" target="_blank" download class="btn-submit" style="text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-download"></i> Download Full POD Document
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 5️⃣ LIVE GPS TRACKING MODAL (Swiggy / Zomato Style) -->
+<div class="modal-backdrop" id="liveTrackingModal">
+  <div class="modal-card" style="max-width: 850px; width: 95%;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-location-arrow" style="color: #2563eb;"></i> Live Truck Tracking</h3>
+      <button class="btn-close" onclick="closeTrackingModal()">&times;</button>
+    </div>
+
+    <div style="padding: 10px 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e2e8f0;">
+        <div>
+          <span style="font-size: 12px; color: #64748b; font-weight: 700;">ASSIGNED DRIVER</span>
+          <h4 id="trackDriverName" style="color: #0f172a; font-size: 16px;">Tracking Driver...</h4>
+        </div>
+        <div style="text-align: right;">
+          <span class="status-tag in-transit" id="trackStatusBadge">IN-TRANSIT</span>
+          <p style="font-size: 11px; color: #059669; font-weight: 700; margin-top: 4px;" id="lastGpsUpdate">Connecting Live GPS...</p>
+        </div>
+      </div>
+
+      <!-- Realtime OpenStreetMap Canvas -->
+      <div id="liveMap" style="height: 420px; width: 100%; border-radius: 12px; border: 2px solid #cbd5e1; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Audio Tag for Realtime Driver Bid Notification Sound -->
+<audio id="bidNotificationSound" preload="auto">
+  <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Socket.io & Script -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/shipper-dashboard.js"></script>
+</body>
+</html>

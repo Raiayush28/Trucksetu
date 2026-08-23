@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broker Register | TruckSetu</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/driver-login.css">
+</head>
+
+<body>
+
+<div class="login-container">
+  <div class="login-card">
+
+    <h2>🧑‍💼 TruckSetu</h2>
+    <p class="subtitle">Create Broker Account 🚀</p>
+
+    <div class="input-group">
+      <input type="text" id="name" placeholder="Full Name">
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="phone" placeholder="Phone Number">
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="company" placeholder="Company Name">
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="city" placeholder="City">
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Password">
+    </div>
+
+    <button onclick="register()" class="login-btn">
+      Register
+    </button>
+
+    <p class="bottom-text">
+      Already have an account?
+      <span onclick="goToLogin()">Login</span>
+    </p>
+
+  </div>
+</div>
+
+<script src="/js/brokerRegister.js"></script>
+
+<script>
+function goToLogin() {
+  window.location.href = "/broker-login";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TruckSetu - Login to your Logistics Dashboard">
+    <title>TruckSetu | Login</title>
+
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <!-- LEFT BRAND PANEL -->
+    <div class="brand-panel">
+        <div class="brand-panel-content">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Truck<strong class="highlight">Setu</strong></span>
+            </a>
+            
+            <h1>Smart Freight Network for Modern India</h1>
+            <p>Connect with verified transporters, post loads, track trips live, and manage trip payments seamlessly.</p>
+
+            <div class="feature-badges">
+                <div class="badge-item">
+                    <i class="fa-solid fa-shield-check"></i>
+                    <span>100% Verified Fleet & Drivers</span>
+                </div>
+                <div class="badge-item">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Zero Commission Bidding</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT LOGIN FORM PANEL -->
+    <div class="form-panel">
+        <div class="form-card">
+            
+            <div class="form-header">
+                <h2>Welcome Back 👋</h2>
+                <p>Login with your registered mobile number</p>
+            </div>
+
+            <!-- ALERT MESSAGE BOX -->
+            <div id="alertBox" class="alert-box" style="display: none;"></div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                
+                <!-- Phone Input -->
+                <div class="form-group">
+                    <label for="phone"><i class="fa-solid fa-mobile-screen-button"></i> Mobile Number</label>
+                    <div class="input-box">
+                        <span class="country-code">+91</span>
+                        <input type="tel" id="phone" placeholder="Enter 10-digit number" maxlength="10" pattern="[0-9]{10}" required autocomplete="tel">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="form-group">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <div class="input-box">
+                        <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                        <i class="fa-solid fa-eye toggle-pwd" id="togglePwd" onclick="togglePassword()"></i>
+                    </div>
+                </div>
+
+                <!-- Extra Options -->
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="remember"> Remember Me
+                    </label>
+                    <a href="/forgot-password" class="forgot-link">Forgot Password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    <span>Login</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <!-- REGISTER LINK SECTION (UPDATED) -->
+            <div class="register-footer">
+                <p>Don't have an account? 
+                    <a href="/register" class="register-link">
+                        Register Here <i class="fa-solid fa-arrow-right-long"></i>
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="/js/login.js"></script>
+
+</body>
+</html>

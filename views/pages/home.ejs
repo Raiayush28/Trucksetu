@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TruckSetu - India's Premier Digital Freight Network & Truck Booking Marketplace for Shippers, Fleet Owners, and Drivers.">
+    <title>TruckSetu | India's #1 Digital Logistics Marketplace</title>
+
+    <!-- Fonts & CDNs -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<!-- Header Navigation Partial -->
+<%- include('../partials/navbar') %>
+
+<!-- REAL-TIME TICKER -->
+<div class="live-ticker-bar">
+    <div class="ticker-wrapper">
+        <div class="ticker-item"><span class="pulse-dot"></span> LIVE: 14 Wheeler Container booked Delhi ➔ Mumbai</div>
+        <div class="ticker-item"><span class="pulse-dot"></span> NEW LOAD: 22 Ton Steel posted from Jamshedpur</div>
+        <div class="ticker-item"><span class="pulse-dot"></span> VERIFIED DRIVER: 4,500+ Trucks Active Right Now</div>
+    </div>
+</div>
+
+<main class="landing-main">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-bg-overlay"></div>
+        <div class="hero-container">
+            <div class="hero-badge">
+                <i class="fa-solid fa-shield-halved"></i> 100% Verified Transporters & Shippers
+            </div>
+            <h1 class="hero-title">
+                Smart Freight Network for <br>
+                <span class="gradient-text">Modern Indian Logistics</span>
+            </h1>
+            <p class="hero-subtitle">Instantly connect with verified truck owners, get zero-commission freight quotes, and track trips live across PAN India.</p>
+
+            <!-- INTERACTIVE QUICK SEARCH TAB SYSTEM -->
+            <div class="search-widget-card">
+                <div class="search-tab-header">
+                    <button class="tab-btn active" id="tabFindTruck" type="button" onclick="switchSearchTab('truck')">
+                        <i class="fa-solid fa-truck-fast"></i> Find Truck
+                    </button>
+                    <button class="tab-btn" id="tabFindLoad" type="button" onclick="switchSearchTab('load')">
+                        <i class="fa-solid fa-boxes-stacked"></i> Find Load
+                    </button>
+                </div>
+
+                <form class="search-form" id="heroSearchForm" onsubmit="handleHeroSearch(event)">
+                    <!-- Hidden field to store current active search type -->
+                    <input type="hidden" id="searchType" value="truck">
+
+                    <div class="form-group">
+                        <label id="lblPickup"><i class="fa-solid fa-location-dot"></i> Pickup City</label>
+                        <input type="text" id="pickupCity" placeholder="e.g. Delhi NCR, Jaipur" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="lblDrop"><i class="fa-solid fa-location-crosshairs"></i> Drop City</label>
+                        <input type="text" id="dropCity" placeholder="e.g. Mumbai, Kanpur">
+                    </div>
+                    <div class="form-group" id="vehicleTypeGroup">
+                        <label id="lblType"><i class="fa-solid fa-truck-ramp-box"></i> Truck / Vehicle Type</label>
+                        <select id="truckMaterialType">
+                            <option value="">All Types</option>
+                            <option value="container">32ft Container</option>
+                            <option value="open">Open Body Truck</option>
+                            <option value="trailer">Trailer / Flatbed</option>
+                            <option value="pickup">Small Commercial Pickup</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary search-submit-btn" id="searchSubmitBtn">
+                        <i class="fa-solid fa-magnifying-glass"></i> <span id="submitBtnText">Search Trucks</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- DYNAMIC RESULTS DISPLAY SECTION -->
+    <section class="results-section container" id="resultsSection" style="display: none; margin-top: 30px;">
+        <div class="text-center mb-3">
+            <h2 class="section-title" id="resultsTitle">Search Results</h2>
+        </div>
+        <div id="resultsContainer" class="results-grid"></div>
+    </section>
+
+    <!-- STATS COUNTER -->
+    <section class="stats-counter-section">
+        <div class="container stats-grid">
+            <div class="stat-card">
+                <h2><span class="counter" data-target="50000">0</span>+</h2>
+                <p>Registered Transporters</p>
+            </div>
+            <div class="stat-card">
+                <h2><span class="counter" data-target="120000">0</span>+</h2>
+                <p>Trips Completed</p>
+            </div>
+            <div class="stat-card">
+                <h2><span class="counter" data-target="99">0</span>%</h2>
+                <p>On-Time Delivery Rate</p>
+            </div>
+            <div class="stat-card">
+                <h2><span class="counter" data-target="0">0</span>%</h2>
+                <p>Brokerage / Hidden Fees</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES & VALUE PROPOSITION -->
+    <section class="services-section bg-light" id="services">
+        <div class="container text-center">
+            <span class="badge-tag">End-to-End Solutions</span>
+            <h2 class="section-title">Why Logistics Leaders Choose TruckSetu</h2>
+
+            <div class="services-grid">
+                <article class="service-card glass-card">
+                    <div class="card-icon-wrapper">
+                        <i class="fa-solid fa-truck-ramp-box"></i>
+                    </div>
+                    <h3>Instant Load Posting</h3>
+                    <p>Post goods in under 30 seconds and receive instant, competitive bids from verified truck owners directly.</p>
+                </article>
+
+                <article class="service-card glass-card">
+                    <div class="card-icon-wrapper">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <h3>Zero Empty Return Trips</h3>
+                    <p>Drivers match return routes automatically, cutting idle times and increasing monthly trip revenue by 35%.</p>
+                </article>
+
+                <article class="service-card glass-card">
+                    <div class="card-icon-wrapper">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </div>
+                    <h3>GPS Live Telematics</h3>
+                    <p>Share live tracking links with customers, manage digital PODs (Proof of Delivery), and get milestone alerts.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROLE CATEGORIES -->
+    <section class="role-selection-section container">
+        <div class="text-center mb-4">
+            <h2 class="section-title">Designed for Every Stakeholder</h2>
+            <p class="section-subtitle">Empowering Transporters, Drivers, and Freight Forwarders</p>
+        </div>
+
+        <div class="role-grid">
+            <div class="role-card role-driver">
+                <div class="role-content">
+                    <span class="role-tag">For Truck Owners</span>
+                    <h3>Maximize Monthly Mileage</h3>
+                    <p>Find instant verified loads, get direct payment assurance, and avoid waiting at transport hubs.</p>
+                    <a href="javascript:void(0)" onclick="switchSearchTab('load')" class="btn btn-light-glow">Find Loads <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="role-card role-shipper">
+                <div class="role-content">
+                    <span class="role-tag">For Shippers & Brokers</span>
+                    <h3>Seamless Capacity Sourcing</h3>
+                    <p>Access thousands of verified trucks instantly with fair market pricing and real-time shipment updates.</p>
+                    <a href="javascript:void(0)" onclick="switchSearchTab('truck')" class="btn btn-light-glow">Find Trucks <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section class="workflow-section bg-light">
+        <div class="container text-center">
+            <span class="badge-tag">Simple & Fast</span>
+            <h2 class="section-title">How The Platform Operates</h2>
+
+            <div class="steps-flex">
+                <div class="step-box">
+                    <div class="step-num">01</div>
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                    <h4>Post Requirement</h4>
+                    <p>Add pickup, drop location, weight, and vehicle requirements.</p>
+                </div>
+                <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="step-box">
+                    <div class="step-num">02</div>
+                    <i class="fa-solid fa-robot"></i>
+                    <h4>AI Matching</h4>
+                    <p>System automatically alerts nearby active drivers & transporters.</p>
+                </div>
+                <div class="step-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="step-box">
+                    <div class="step-num">03</div>
+                    <i class="fa-solid fa-handshake"></i>
+                    <h4>Direct Deal & Dispatch</h4>
+                    <p>Negotiate directly, confirm booking, and track shipment live.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ ACCORDION SECTION -->
+    <section class="faq-section container">
+        <div class="text-center mb-4">
+            <span class="badge-tag">Got Questions?</span>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-container">
+            <div class="faq-item">
+                <button class="faq-question" type="button" onclick="toggleFaq(this)">
+                    <span>Is TruckSetu free for Truck Owners and Drivers?</span>
+                    <i class="fa-solid fa-plus faq-icon"></i>
+                </button>
+                <div class="faq-answer" style="display: none;">
+                    <p>Yes, posting vehicles and searching for available loads on TruckSetu is completely free with zero commission charges.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" type="button" onclick="toggleFaq(this)">
+                    <span>How does TruckSetu verify truck owners and drivers?</span>
+                    <i class="fa-solid fa-plus faq-icon"></i>
+                </button>
+                <div class="faq-answer" style="display: none;">
+                    <p>Every user must submit Driving License (DL), Vehicle RC, and verification details before taking or posting trips on the platform.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" type="button" onclick="toggleFaq(this)">
+                    <span>Can I track my shipment without GPS hardware?</span>
+                    <i class="fa-solid fa-plus faq-icon"></i>
+                </button>
+                <div class="faq-answer" style="display: none;">
+                    <p>Yes! TruckSetu app features mobile-based live location tracking so shippers can track trips directly via the driver's phone GPS.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer Partial -->
+<%- include('../partials/footer') %>
+
+<!-- Scripts -->
+<script src="/js/script.js"></script>
+
+</body>
+</html>

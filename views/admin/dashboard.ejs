@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Command Center | TruckSetu</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="/css/admin-dashboard.css">
+</head>
+<body>
+
+  <% 
+    const currentAdmin = (typeof admin !== 'undefined' && admin && admin.username) ? admin.username : 'SuperAdmin';
+    const safeStats = (typeof stats !== 'undefined' && stats) ? stats : { totalLoads: 0, totalDrivers: 0, verifiedDrivers: 0, activeDeals: 0, revenue: 0 };
+    const safeLoads = (typeof loads !== 'undefined' && Array.isArray(loads)) ? loads : [];
+    const safeDrivers = (typeof drivers !== 'undefined' && Array.isArray(drivers)) ? drivers : [];
+    const safeShippers = (typeof shippers !== 'undefined' && Array.isArray(shippers)) ? shippers : [];
+    const safeBids = (typeof bids !== 'undefined' && Array.isArray(bids)) ? bids : [];
+  %>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-logo">
+        <i class="fa-solid fa-truck-fast"></i> TruckSetu Pro
+      </div>
+      <nav>
+        <button type="button" class="nav-item active" id="tabLoadsBtn" onclick="switchAdminTab('loadsSection', this)">
+          <i class="fa-solid fa-boxes-stacked"></i> Manage Loads (<%= safeLoads.length %>)
+        </button>
+        <button type="button" class="nav-item" id="tabDriversBtn" onclick="switchAdminTab('driversSection', this)">
+          <i class="fa-solid fa-id-card"></i> Driver KYC & Fleet (<%= safeDrivers.length %>)
+        </button>
+        <button type="button" class="nav-item" id="tabShippersBtn" onclick="switchAdminTab('shippersSection', this)">
+          <i class="fa-solid fa-building-user"></i> Shippers & Brokers
+        </button>
+        <button type="button" class="nav-item" id="tabBidsBtn" onclick="switchAdminTab('bidsSection', this)">
+          <i class="fa-solid fa-handshake"></i> Live Bids & Deals
+        </button>
+        <button type="button" class="nav-item" id="tabRevenueBtn" onclick="switchAdminTab('revenueSection', this)">
+          <i class="fa-solid fa-indian-rupee-sign"></i> Finance & Commission
+        </button>
+        <a href="/find-loads" class="nav-item" target="_blank">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Live Site
+        </a>
+      </nav>
+    </div>
+    
+    <a href="/admin/logout" style="text-decoration:none;">
+      <button type="button" class="btn-logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout Admin
+      </button>
+    </a>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 style="font-size:1.6rem; font-weight:800; color:#0f172a;">Command Center</h2>
+        <p style="color:#64748b; font-size:0.9rem;">Real-time ecosystem overview of freight, transporters, and transactions</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-primary" onclick="openPostLoadModal()">
+          <i class="fa-solid fa-plus"></i> Post New Load
+        </button>
+        <div class="admin-pill">
+          <i class="fa-solid fa-shield-halved" style="color:#2563eb; margin-right:6px;"></i> 
+          <%= currentAdmin %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Aggregated Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon loads"><i class="fa-solid fa-boxes-packing"></i></div>
+        <div>
+          <h3><%= safeStats.totalLoads || safeLoads.length || 0 %></h3>
+          <p>Total Loads</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon drivers"><i class="fa-solid fa-truck-front"></i></div>
+        <div>
+          <h3><%= safeStats.totalDrivers || safeDrivers.length || 0 %></h3>
+          <p>Registered Drivers</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon verified"><i class="fa-solid fa-certificate"></i></div>
+        <div>
+          <h3><%= safeStats.verifiedDrivers || 0 %></h3>
+          <p>KYC Verified</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon deals"><i class="fa-solid fa-handshake-simple"></i></div>
+        <div>
+          <h3><%= safeStats.activeDeals || 0 %></h3>
+          <p>Active Matches</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SECTION 1: MANAGE LOADS TAB ================= -->
+    <div id="loadsSection" class="admin-tab-content table-box" style="display: block;">
+      <div class="table-header-wrap">
+        <h3 style="font-size:1.15rem; font-weight:700;">Live Freight & Posted Loads</h3>
+        <input type="text" id="loadsSearchInput" class="table-search-input" placeholder="Filter loads by route, material..." onkeyup="filterTable('loadsTable', this.value)">
+      </div>
+
+      <table class="active-data-table" id="loadsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Route (From ➔ To)</th>
+            <th>Cargo Type</th>
+            <th>Weight</th>
+            <th>Expected Rate</th>
+            <th>Status</th>
+            <th style="text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (safeLoads.length > 0) { %>
+            <% safeLoads.forEach(load => { %>
+              <tr id="load-row-<%= load.id %>">
+                <td><strong>#<%= load.id %></strong></td>
+                <td><strong><%= load.pickup_location || 'N/A' %></strong> ➔ <%= load.drop_location || 'N/A' %></td>
+                <td><%= load.material_type || load.goods_type || 'General Freight' %></td>
+                <td><%= load.weight ? load.weight + ' MT' : 'N/A' %></td>
+                <td id="price-val-<%= load.id %>" style="color:#16a34a; font-weight:700;">
+                  ₹<%= load.price ? Number(load.price).toLocaleString("en-IN") : 'Negotiable' %>
+                </td>
+                <td><span class="badge active">AVAILABLE</span></td>
+                <td style="text-align:center;">
+                  <button type="button" class="btn-action btn-edit" onclick="editLoadPrice('<%= load.id %>', '<%= load.price || 0 %>')">
+                    <i class="fa-solid fa-pen-to-square"></i> Rate
+                  </button>
+                  <button type="button" class="btn-action btn-delete" onclick="deleteLoad('<%= load.id %>')">
+                    <i class="fa-solid fa-trash"></i> Delete
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:30px;">Koi active load nahi mila.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= SECTION 2: DRIVER KYC & FLEET TAB ================= -->
+    <div id="driversSection" class="admin-tab-content table-box" style="display: none;">
+      <div class="table-header-wrap">
+        <h3 style="font-size:1.15rem; font-weight:700;">Driver KYC Verification & Fleet Management</h3>
+        <input type="text" id="driversSearchInput" class="table-search-input" placeholder="Search driver name, phone, vehicle..." onkeyup="filterTable('driversTable', this.value)">
+      </div>
+
+      <table class="active-data-table" id="driversTable">
+        <thead>
+          <tr>
+            <th>Driver Details</th>
+            <th>Contact No</th>
+            <th>Vehicle Type</th>
+            <th>Vehicle Reg No</th>
+            <th>Status</th>
+            <th style="text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (safeDrivers.length > 0) { %>
+            <% safeDrivers.forEach(driver => { %>
+              <tr id="driver-row-<%= driver.id %>">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="<%= driver.profile_photo ? (driver.profile_photo.startsWith('http') || driver.profile_photo.startsWith('/uploads') ? driver.profile_photo : '/uploads/' + driver.profile_photo) : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(driver.name || 'D') + '&background=0D8ABC&color=fff' %>" 
+                         style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid #cbd5e1;" 
+                         alt="Driver">
+                    <div>
+                      <strong><%= driver.name || 'Driver' %></strong>
+                      <div style="font-size:0.75rem; color:#64748b;">ID: #<%= driver.id %></div>
+                    </div>
+                  </div>
+                </td>
+                <td><%= driver.phone || 'N/A' %></td>
+                <td><%= driver.truck_type || 'Open Truck' %> (<%= driver.capacity || '10' %> MT)</td>
+                <td><code><%= driver.vehical_number || driver.vehicle_number || driver.vehicle_no || 'N/A' %></code></td>
+                <td>
+                  <span id="driver-badge-<%= driver.id %>" class="badge <%= driver.status || 'pending' %>">
+                    <%= (driver.status || 'pending').toUpperCase() %>
+                  </span>
+                </td>
+                <td style="text-align:center;">
+                  <button type="button" class="btn-action btn-edit" onclick="openDriverKYCModal('<%= driver.id %>')">
+                    <i class="fa-solid fa-eye"></i> View KYC Photos
+                  </button>
+                  <button type="button" class="btn-action btn-approve" onclick="updateDriverStatus('<%= driver.id %>', 'active')">
+                    <i class="fa-solid fa-check"></i>
+                  </button>
+                  <button type="button" class="btn-action btn-suspend" onclick="updateDriverStatus('<%= driver.id %>', 'suspended')">
+                    <i class="fa-solid fa-ban"></i>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:30px;">Koi registered driver nahi mila.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= SECTION 3: SHIPPERS & BROKERS TAB ================= -->
+    <div id="shippersSection" class="admin-tab-content table-box" style="display: none;">
+      <div class="table-header-wrap">
+        <h3 style="font-size:1.15rem; font-weight:700;">Shippers, Mills & Freight Brokers</h3>
+        <input type="text" id="shippersSearchInput" class="table-search-input" placeholder="Search company, GST, name..." onkeyup="filterTable('shippersTable', this.value)">
+      </div>
+
+      <table class="active-data-table" id="shippersTable">
+        <thead>
+          <tr>
+            <th>Company / Shipper</th>
+            <th>Contact Person</th>
+            <th>Phone</th>
+            <th>City / Base</th>
+            <th>GST / Status</th>
+            <th style="text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (safeShippers.length > 0) { %>
+            <% safeShippers.forEach(s => { %>
+              <tr>
+                <td><strong><%= s.company_name || 'Individual Shipper' %></strong></td>
+                <td><%= s.name || 'N/A' %></td>
+                <td><%= s.phone || 'N/A' %></td>
+                <td><%= s.city || 'India' %></td>
+                <td><code><%= s.gst_no || 'VERIFIED' %></code></td>
+                <td style="text-align:center;">
+                  <button type="button" class="btn-action btn-edit" onclick="alert('Shipper ID: <%= s.id %>')">Profile</button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:30px;">Naye shipper signups yahan auto-appear honge.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= SECTION 4: LIVE BIDS & DEALS TAB ================= -->
+    <div id="bidsSection" class="admin-tab-content table-box" style="display: none;">
+      <div class="table-header-wrap">
+        <h3 style="font-size:1.15rem; font-weight:700;">Active Driver Bids & Direct Quotations</h3>
+      </div>
+
+      <table class="active-data-table" id="bidsTable">
+        <thead>
+          <tr>
+            <th>Bid ID</th>
+            <th>Load Route</th>
+            <th>Driver Name</th>
+            <th>Quoted Price</th>
+            <th>Status</th>
+            <th style="text-align:center;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (safeBids.length > 0) { %>
+            <% safeBids.forEach(b => { %>
+              <tr>
+                <td>#<%= b.id %></td>
+                <td><%= b.route || 'Varanasi ➔ Kanpur' %></td>
+                <td><strong><%= b.driver_name || 'Driver' %></strong></td>
+                <td style="color:#16a34a; font-weight:700;">₹<%= b.bid_amount %></td>
+                <td><span class="badge pending"><%= b.status || 'PENDING' %></span></td>
+                <td style="text-align:center;">
+                  <button type="button" class="btn-action btn-approve">Lock Deal</button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:30px;">Koi pending bid nahi hai.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= SECTION 5: FINANCE & COMMISSION TAB ================= -->
+    <div id="revenueSection" class="admin-tab-content table-box" style="display: none;">
+      <div class="table-header-wrap">
+        <h3 style="font-size:1.15rem; font-weight:700;">Platform Revenue & Activity Summary</h3>
+      </div>
+      <div class="finance-overview-grid">
+        <div class="finance-box">
+          <span>ESTIMATED GMV (LOADS VALUE)</span>
+          <h2>₹<%= (safeLoads.length * 25000).toLocaleString('en-IN') %></h2>
+        </div>
+        <div class="finance-box">
+          <span>PLATFORM COMMISSION (2%)</span>
+          <h2 style="color:#16a34a;">₹<%= (safeLoads.length * 500).toLocaleString('en-IN') %></h2>
+        </div>
+        <div class="finance-box">
+          <span>VERIFIED DRIVERS</span>
+          <h2 style="color:#2563eb;"><%= safeStats.verifiedDrivers || 0 %> / <%= safeDrivers.length %></h2>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= 1. MODAL: DRIVER KYC PHOTO GALLERY ================= -->
+  <div class="modal-overlay" id="driverKYCModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-id-card-clip"></i> Driver KYC & Verified Photo Documents</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('driverKYCModal')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Driver Profile Header -->
+        <div class="driver-profile-header">
+          <div class="driver-avatar-wrap">
+            <img id="mDriverPhoto" src="https://placehold.co/150x150?text=Driver+Photo" alt="Driver Photo" onclick="triggerZoom('mDriverPhoto', 'Driver Profile Photo')">
+          </div>
+          <div class="driver-header-info">
+            <h3 id="mDriverName">--</h3>
+            <p><i class="fa-solid fa-phone"></i> <span id="mDriverPhone">--</span></p>
+            <p><i class="fa-solid fa-truck"></i> <span id="mTruckDetails">--</span> | Reg: <code id="mVehicleNo">--</code></p>
+          </div>
+        </div>
+
+        <div class="kyc-grid" style="margin-top: 15px;">
+          <div class="kyc-item"><label>Driving License (DL) No</label><p id="mDLNo">--</p></div>
+          <div class="kyc-item"><label>Verification Status</label><p id="mStatus">--</p></div>
+        </div>
+
+        <!-- 4 Document Photo Cards Grid -->
+        <div class="doc-preview-section">
+          <h4 style="font-size:0.95rem; color:#1e293b; font-weight:700; margin-bottom: 12px;">
+            <i class="fa-solid fa-images" style="color:#2563eb;"></i> Uploaded Documents (Click Photo to Zoom)
+          </h4>
+          
+          <div class="doc-photo-grid">
+            <!-- 1. RC Photo -->
+            <div class="photo-card">
+              <div class="photo-card-header">
+                <span><i class="fa-solid fa-file-lines"></i> Vehicle RC Photo</span>
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </div>
+              <div class="photo-img-wrap" onclick="triggerZoom('mRCImage', 'Vehicle Registration Certificate (RC)')">
+                <img id="mRCImage" src="https://placehold.co/400x250?text=RC+Photo" alt="RC Document">
+              </div>
+            </div>
+
+            <!-- 2. License Photo -->
+            <div class="photo-card">
+              <div class="photo-card-header">
+                <span><i class="fa-solid fa-id-card"></i> Driving License (DL)</span>
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </div>
+              <div class="photo-img-wrap" onclick="triggerZoom('mLicenseImage', 'Driving License (DL)')">
+                <img id="mLicenseImage" src="https://placehold.co/400x250?text=License+Photo" alt="Driving License">
+              </div>
+            </div>
+
+            <!-- 3. Insurance Photo -->
+            <div class="photo-card">
+              <div class="photo-card-header">
+                <span><i class="fa-solid fa-shield-heart"></i> Vehicle Insurance</span>
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </div>
+              <div class="photo-img-wrap" onclick="triggerZoom('mInsuranceImage', 'Vehicle Commercial Insurance')">
+                <img id="mInsuranceImage" src="https://placehold.co/400x250?text=Insurance+Photo" alt="Insurance Document">
+              </div>
+            </div>
+
+            <!-- 4. Driver Photo Card -->
+            <div class="photo-card">
+              <div class="photo-card-header">
+                <span><i class="fa-solid fa-user"></i> Driver Profile Photo</span>
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </div>
+              <div class="photo-img-wrap" onclick="triggerZoom('mDriverCardPhoto', 'Driver Profile Photo')">
+                <img id="mDriverCardPhoto" src="https://placehold.co/400x250?text=Driver+Photo" alt="Driver Photo">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <input type="hidden" id="activeModalDriverId">
+        <button type="button" class="btn-action btn-suspend" onclick="modalKYCAction('suspended')">
+          <i class="fa-solid fa-ban"></i> Reject / Suspend
+        </button>
+        <button type="button" class="btn-action btn-approve" onclick="modalKYCAction('active')">
+          <i class="fa-solid fa-check"></i> Approve Driver KYC
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. FULLSCREEN PHOTO LIGHTBOX ZOOM ================= -->
+  <div class="photo-zoom-overlay" id="photoZoomModal" onclick="closePhotoZoom()">
+    <button type="button" class="zoom-close-btn">&times;</button>
+    <div class="photo-zoom-content" onclick="event.stopPropagation()">
+      <h4 id="zoomTitle">Document Preview</h4>
+      <img id="zoomImage" src="" alt="Full Preview">
+    </div>
+  </div>
+
+  <!-- ================= 3. MODAL: POST NEW LOAD DIRECTLY ================= -->
+  <div class="modal-overlay" id="postLoadModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-plus-circle"></i> Post Freight / Load as Admin</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('postLoadModal')">&times;</button>
+      </div>
+      
+      <form id="adminPostLoadForm" onsubmit="handleAdminPostLoad(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="modal-field">
+              <label>Pickup Location *</label>
+              <input type="text" id="pPickup" placeholder="e.g. Varanasi, UP" required>
+            </div>
+            <div class="modal-field">
+              <label>Drop Location *</label>
+              <input type="text" id="pDrop" placeholder="e.g. Kanpur, UP" required>
+            </div>
+            <div class="modal-field">
+              <label>Material / Cargo *</label>
+              <input type="text" id="pMaterial" placeholder="e.g. Cement, Steel, FMCG" required>
+            </div>
+            <div class="modal-field">
+              <label>Weight (MT) *</label>
+              <input type="number" id="pWeight" placeholder="e.g. 15" required>
+            </div>
+            <div class="modal-field">
+              <label>Expected Price (₹) *</label>
+              <input type="number" id="pPrice" placeholder="e.g. 24000" required>
+            </div>
+            <div class="modal-field">
+              <label>Required Truck Type</label>
+              <select id="pTruckType">
+                <option value="Open Truck 14 Wheeler">Open Truck 14 Wheeler</option>
+                <option value="Container 32 FT">Container 32 FT</option>
+                <option value="Taurus 10 Wheeler">Taurus 10 Wheeler</option>
+                <option value="Pickup / Bolero">Pickup / Bolero</option>
+              </select>
+            </div>
+            <div class="modal-field" style="grid-column: 1 / -1;">
+              <label>Contact Mobile Number *</label>
+              <input type="tel" id="pContact" placeholder="e.g. 9876543210" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-action" onclick="closeModal('postLoadModal')">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Publish Load</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

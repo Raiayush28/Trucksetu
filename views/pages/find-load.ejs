@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Loads | TruckSetu</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Global & Dedicated Page CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/find-load.css">
+</head>
+<body>
+
+<!-- Navbar Partial -->
+<%- include('../partials/navbar') %>
+
+<main class="find-load-container container">
+    <!-- Header Title -->
+    <div class="page-header text-center">
+        <h2><i class="fa-solid fa-boxes-stacked header-icon"></i> Find Available Loads</h2>
+        <p>Paas ke available loads aur freight requirements dekhein</p>
+    </div>
+
+    <!-- Search Bar -->
+    <form id="loadSearchForm" class="search-form-box">
+        <div class="input-wrapper">
+            <i class="fa-solid fa-location-dot input-icon"></i>
+            <input 
+                type="text" 
+                id="pickupInput" 
+                placeholder="Enter Pickup City (e.g. Varanasi, Delhi)..." 
+                value="<%= (typeof queryPickup !== 'undefined' && queryPickup) ? queryPickup : (typeof locals.queryPickup !== 'undefined' ? locals.queryPickup : '') %>"
+            >
+        </div>
+        <button type="submit" class="btn-search-loads">
+            <i class="fa-solid fa-magnifying-glass"></i> Search Loads
+        </button>
+    </form>
+
+    <!-- Results Grid -->
+    <div id="loadsGrid" class="loads-grid">
+        <% if (typeof loads !== 'undefined' && loads && loads.length > 0) { %>
+            <% loads.forEach(load => { %>
+                <div class="load-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-box card-icon"></i> <%= load.material_type || 'General Cargo' %></h3>
+                        <span class="status-badge">Available</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="route-info">
+                            <strong>Route:</strong> <%= load.pickup_location || 'N/A' %> ➔ <%= load.drop_location || 'N/A' %>
+                        </p>
+                        <div class="details-row">
+                            <p><strong>Weight:</strong> <%= load.weight || 'N/A' %> Tons</p>
+                            <p><strong>Price:</strong> ₹<%= load.price || 'Negotiable' %></p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/login" class="btn-bid">Bid On Load</a>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="no-results-box">
+                <i class="fa-solid fa-box-open"></i>
+                <p>Abhi koi available load nahi mil raha hai.</p>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<!-- Footer Partial -->
+<%- include('../partials/footer') %>
+
+<!-- Dedicated Page JavaScript -->
+<script src="/js/find-load.js"></script>
+
+</body>
+</html>

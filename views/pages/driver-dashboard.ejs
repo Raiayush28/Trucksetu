@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruckSetu | Driver Partner Portal</title>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/driver-dashboard.css">
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-truck-fast"></i></div>
+        <div class="brand-text">
+            <h2>TruckSetu</h2>
+            <span>Driver Portal</span>
+        </div>
+    </div>
+
+    <ul class="nav-list">
+        <li class="nav-item active" onclick="showSection('dashboard', this)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </li>
+        <li class="nav-item" onclick="showSection('findLoads', this)">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Find Loads</span>
+            <span class="nav-badge" id="navLoadsCount">0</span>
+        </li>
+        <li class="nav-item" onclick="showSection('myRequests', this)">
+            <i class="fa-solid fa-gavel"></i>
+            <span>My Bids & Quotes</span>
+        </li>
+        <li class="nav-item" onclick="showSection('currentTrip', this)">
+            <i class="fa-solid fa-route"></i>
+            <span>Current Trip</span>
+        </li>
+        <li class="nav-item" onclick="showSection('earnings', this)">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Earnings</span>
+        </li>
+        <li class="nav-item" onclick="showSection('notifications', this)">
+            <i class="fa-solid fa-bell"></i>
+            <span>Notifications</span>
+        </li>
+        <li class="nav-item" onclick="showSection('profile', this)">
+            <i class="fa-solid fa-id-card"></i>
+            <span>Profile</span>
+        </li>
+        <li class="nav-item" onclick="showSection('support', this)">
+            <i class="fa-solid fa-headset"></i>
+            <span>Support</span>
+        </li>
+        <li class="nav-item logout-item" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </li>
+    </ul>
+</aside>
+
+<!-- Overlay for Mobile Sidebar -->
+<div class="sidebar-overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<!-- Main Wrapper -->
+<main class="main-content">
+
+    <!-- Navbar -->
+    <header class="top-navbar">
+        <div class="navbar-left">
+            <button class="mobile-menu-btn" onclick="toggleMenu()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title" id="pageTitleHeading">Dashboard</h1>
+        </div>
+
+        <div class="navbar-right">
+            <div class="online-status-pill">
+                <span class="status-indicator" id="statusDot"></span>
+                <span id="statusText">Offline</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="onlineToggle" onchange="toggleLocation()">
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="user-profile-mini">
+                <img src="/images/default-user.png" id="navProfileImg" alt="Profile">
+                <div class="user-info-text">
+                    <span class="user-name" id="driverNameTop"><%= user ? user.name : 'Driver Partner' %></span>
+                    <span class="user-role">Verified Driver</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- SECTION 1: DASHBOARD OVERVIEW -->
+    <section id="dashboard" class="page-section active">
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h2>Welcome back, <span id="driverName"><%= user ? user.name : 'Driver' %></span> 👋</h2>
+                <p>Track live trips, accept new freight offers, and grow your earnings.</p>
+            </div>
+            <button class="btn-primary-action" onclick="showSection('findLoads')">
+                <i class="fa-solid fa-magnifying-glass-location"></i> Find Nearby Loads
+            </button>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon bg-blue"><i class="fa-solid fa-location-crosshairs"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Live GPS Status</span>
+                    <h3 id="liveLocation">GPS Off</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-emerald"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Today's Earnings</span>
+                    <h3 id="todayEarning">₹0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-amber"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Earnings</span>
+                    <h3 id="totalEarning">₹0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-purple"><i class="fa-solid fa-truck-moving"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Completed Trips</span>
+                    <h3 id="totalTrips">0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-yellow"><i class="fa-solid fa-star"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Driver Rating</span>
+                    <h3 id="driverRating">⭐ 5.0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-indigo"><i class="fa-solid fa-boxes-packing"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Available Loads</span>
+                    <h3 id="availableLoads">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Action Cards -->
+        <div class="card-box">
+            <div class="card-header-title">
+                <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+            </div>
+            <div class="quick-action-grid">
+                <button class="action-btn" onclick="showSection('findLoads')">
+                    <i class="fa-solid fa-boxes-stacked"></i> Find Loads
+                </button>
+                <button class="action-btn" onclick="showSection('currentTrip')">
+                    <i class="fa-solid fa-route"></i> Current Trip
+                </button>
+                <button class="action-btn" onclick="showSection('earnings')">
+                    <i class="fa-solid fa-wallet"></i> Earnings
+                </button>
+                <button class="action-btn" onclick="showSection('profile')">
+                    <i class="fa-solid fa-user-gear"></i> My Profile
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: FIND LOADS -->
+    <section id="findLoads" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>📦 Available Freight Loads</h2>
+                <p>Browse nearby shipments, check offered rates, accept directly, or submit custom bids.</p>
+            </div>
+            <button class="btn-refresh" onclick="loadAvailableLoads()">
+                <i class="fa-solid fa-rotate-right"></i> Refresh Loads
+            </button>
+        </div>
+
+        <div id="loadsContainer" class="loads-grid-container">
+            <!-- Dynamic Load Cards Rendered via JS -->
+        </div>
+    </section>
+
+    <!-- SECTION 3: MY REQUESTS & BIDS -->
+    <section id="myRequests" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>📨 My Load Requests & Submitted Bids</h2>
+                <p>Track status of custom bid proposals and booking quotes sent to shippers/brokers.</p>
+            </div>
+        </div>
+        <div class="card-box table-wrapper">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Load ID</th>
+                        <th>Pickup Point</th>
+                        <th>Drop Location</th>
+                        <th>Shipper Offer Rate</th>
+                        <th>Your Bid Amount</th>
+                        <th>Bid Status</th>
+                    </tr>
+                </thead>
+                <tbody id="requestTable">
+                    <!-- Dynamic Requests & Bids Rendered via JS -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SECTION 4: CURRENT TRIP OVERVIEW -->
+    <section id="currentTrip" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>🚛 Current Active Trip</h2>
+                <p>Manage running trip, navigate to pickup location, verify OTP, and upload POD photo.</p>
+            </div>
+        </div>
+
+        <div id="activeTripContainer">
+            <div class="trip-dashboard-card card-box">
+                <div class="trip-details-grid">
+                    <div class="trip-info-row">
+                        <span>Shipper / Broker</span>
+                        <strong id="tripBroker">--</strong>
+                    </div>
+                    <div class="trip-info-row">
+                        <span>Exact Pickup Address</span>
+                        <strong id="tripExactAddress">--</strong>
+                    </div>
+                    <div class="trip-info-row">
+                        <span>Pickup Point</span>
+                        <strong id="tripPickup">--</strong>
+                    </div>
+                    <div class="trip-info-row">
+                        <span>Drop Location</span>
+                        <strong id="tripDrop">--</strong>
+                    </div>
+                    <div class="trip-info-row">
+                        <span>Material Details</span>
+                        <strong id="tripMaterial">--</strong>
+                    </div>
+                    <div class="trip-info-row">
+                        <span>Freight Rate</span>
+                        <strong id="tripPrice" style="color: #059669; font-size: 18px;">--</strong>
+                    </div>
+                    <div class="trip-info-row">
+                        <span>Current Status</span>
+                        <span class="badge-status" id="tripStatus">Waiting...</span>
+                    </div>
+                </div>
+
+                <div class="trip-actions-wrapper">
+                    <div class="btn-group">
+                        <button class="btn-trip btn-dark" onclick="navigateTrip()">
+                            <i class="fa-solid fa-diamond-turn-right"></i> Navigate Google Maps
+                        </button>
+                        <button class="btn-trip btn-outline" onclick="callBroker()">
+                            <i class="fa-solid fa-phone"></i> Call Shipper
+                        </button>
+                        <button class="btn-trip btn-outline" onclick="chatBroker()">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp Chat
+                        </button>
+                    </div>
+
+                    <div id="tripActionContainer" class="btn-group border-top-group">
+                        <button class="btn-trip btn-amber" onclick="reachedPickup()">
+                            <i class="fa-solid fa-location-dot"></i> Reached Pickup
+                        </button>
+                        <button class="btn-trip btn-blue" onclick="startTrip()">
+                            <i class="fa-solid fa-play"></i> Start Trip
+                        </button>
+                        <button class="btn-trip btn-success" onclick="completeTrip()">
+                            <i class="fa-solid fa-circle-check"></i> Complete Trip
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: EARNINGS -->
+    <section id="earnings" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>💰 Earnings Summary</h2>
+                <p>Detailed view of daily, weekly, and total payout histories.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Today's Income</span>
+                    <h2 id="todayIncome">₹0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">This Week</span>
+                    <h2 id="weeklyIncome">₹0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">This Month</span>
+                    <h2 id="monthlyIncome">₹0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span class="stat-label">Lifetime Earnings</span>
+                    <h2 id="lifeIncome">₹0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-box table-wrapper margin-top-card">
+            <h3>Completed Trips Payouts</h3>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Route Trip</th>
+                        <th>Earnings Amount</th>
+                        <th>Payment Status</th>
+                    </tr>
+                </thead>
+                <tbody id="earningHistory">
+                    <!-- Dynamic Earnings Rendered via JS -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SECTION 6: NOTIFICATIONS -->
+    <section id="notifications" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>🔔 Notifications & Alerts</h2>
+                <p>Real-time load alerts and platform updates.</p>
+            </div>
+        </div>
+        <div class="notifications-container card-box" id="notificationContainer">
+            <!-- Notifications Rendered via JS -->
+        </div>
+    </section>
+
+    <!-- SECTION 7: PROFILE -->
+    <section id="profile" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>👤 Driver Profile & Verified Documents</h2>
+                <p>Manage your account profile and uploaded vehicle KYC credentials.</p>
+            </div>
+        </div>
+
+        <div class="profile-grid">
+            <div class="card-box profile-details-card">
+                <div class="profile-header-meta">
+                    <img src="/images/default-user.png" id="profilePhoto" alt="Profile">
+                    <div>
+                        <h3 id="pName">--</h3>
+                        <span class="badge-verified"><i class="fa-solid fa-shield-check"></i> KYC Verified Driver</span>
+                    </div>
+                </div>
+
+                <div class="meta-list">
+                    <p><strong><i class="fa-solid fa-phone"></i> Phone:</strong> <span id="pPhone">--</span></p>
+                    <p><strong><i class="fa-solid fa-envelope"></i> Email:</strong> <span id="pEmail">--</span></p>
+                    <p><strong><i class="fa-solid fa-map-location-dot"></i> State / City:</strong> <span id="pState">--</span>, <span id="pCity">--</span></p>
+                    <p><strong><i class="fa-solid fa-truck"></i> Vehicle Type:</strong> <span id="pVehicle">--</span></p>
+                    <p><strong><i class="fa-solid fa-hashtag"></i> Vehicle Number:</strong> <span id="pVehicleNumber">--</span></p>
+                    <p><strong><i class="fa-solid fa-star"></i> Driver Rating:</strong> ⭐ <span id="pRating">5.0</span></p>
+                </div>
+
+                <button class="btn-trip btn-dark" style="margin-top: 16px;" onclick="editProfile()">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+                </button>
+            </div>
+
+            <div class="card-box documents-card">
+                <h3><i class="fa-solid fa-file-contract"></i> Uploaded Documents</h3>
+                <div class="doc-item-grid">
+                    <div class="doc-box">
+                        <h4>Driving License</h4>
+                        <div class="doc-preview"><i class="fa-solid fa-address-card"></i> DL Verified</div>
+                    </div>
+                    <div class="doc-box">
+                        <h4>Vehicle RC</h4>
+                        <div class="doc-preview"><i class="fa-solid fa-file-shield"></i> RC Verified</div>
+                    </div>
+                    <div class="doc-box">
+                        <h4>Insurance Policy</h4>
+                        <div class="doc-preview"><i class="fa-solid fa-file-check"></i> Active Policy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: SUPPORT -->
+    <section id="support" class="page-section">
+        <div class="section-banner">
+            <div>
+                <h2>📞 Driver Helpline & Support</h2>
+                <p>24/7 dedicated support for active trips and emergency assistance.</p>
+            </div>
+        </div>
+
+        <div class="support-action-grid">
+            <div class="support-card" onclick="callSupport()">
+                <i class="fa-solid fa-phone-volume icon-blue"></i>
+                <h3>Call Toll-Free Support</h3>
+                <p>Speak to our fleet operational agent instantly.</p>
+            </div>
+            <div class="support-card" onclick="whatsappSupport()">
+                <i class="fa-brands fa-whatsapp icon-emerald"></i>
+                <h3>WhatsApp Business</h3>
+                <p>Chat with TruckSetu driver helpdesk.</p>
+            </div>
+            <div class="support-card" onclick="raiseTicket()">
+                <i class="fa-solid fa-ticket icon-amber"></i>
+                <h3>Raise Support Ticket</h3>
+                <p>Report fare issues or app technical glitches.</p>
+            </div>
+            <div class="support-card emergency" onclick="emergencyHelp()">
+                <i class="fa-solid fa-triangle-exclamation icon-danger"></i>
+                <h3>Emergency SOS</h3>
+                <p>Trigger instant GPS location alert for breakdown / emergency.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- 🏷️ PROFESSIONAL CUSTOM BID OFFER MODAL -->
+<div class="modal-backdrop" id="customBidModal">
+  <div class="modal-card" style="max-width: 450px; text-align: left;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-gavel" style="color: #2563eb;"></i> Submit Custom Rate Offer</h3>
+      <button class="btn-close" onclick="closeCustomBidModal()">&times;</button>
+    </div>
+
+    <form id="customBidForm" onsubmit="handleBidSubmit(event)" style="padding: 10px 0;">
+      <input type="hidden" id="bidModalLoadId" value="">
+      
+      <!-- Current Offered Rate Info -->
+      <div style="background: #f8fafc; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #e2e8f0;">
+        <span style="font-size: 12px; color: #64748b; font-weight: 700;">SHIPPER OFFERED RATE</span>
+        <h4 id="bidModalOriginalPrice" style="color: #059669; font-size: 20px; font-weight: 800; margin-top: 2px;">₹0</h4>
+      </div>
+
+      <!-- Driver Input Bid Price -->
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">
+          YOUR EXPECTED RATE (₹) *
+        </label>
+        <div class="input-wrapper" style="position: relative;">
+          <i class="fa-solid fa-indian-rupee-sign" style="position: absolute; left: 14px; top: 14px; color: #64748b;"></i>
+          <input 
+            type="text" 
+            id="bidModalAmount" 
+            placeholder="e.g. 15,000" 
+            oninput="formatCurrencyInput(this)" 
+            required 
+            style="width: 100%; padding: 12px 12px 12px 38px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 18px; font-weight: 800; color: #0f172a; outline: none;"
+          >
+        </div>
+      </div>
+
+      <!-- Remarks / Vehicle Note -->
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">
+          REMARKS FOR SHIPPER (OPTIONAL)
+        </label>
+        <input 
+          type="text" 
+          id="bidModalRemarks" 
+          placeholder="e.g. 14 Wheeler ready, express delivery" 
+          style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;"
+        >
+      </div>
+
+      <button type="submit" class="btn-submit" style="width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <span>Send Rate Offer</span>
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Audio Ringtone Notification Tag -->
+<audio id="loadAlertSound" preload="auto">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Socket.io & Script -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/driverdashboard.js"></script>
+</body>
+</html>
